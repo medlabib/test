@@ -44,8 +44,13 @@
   --nav-h: 52px;
 }
 
+/* Dark tokens are declared twice on purpose. Viewers have three states:
+   an explicit light choice, an explicit dark choice, and the default
+   "system" setting, which stamps nothing and is separated only by
+   prefers-color-scheme. Components read tokens, never these blocks. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+
     --bg:          #000000;
     --bg-elevated: #0e1012;
     --bg-dark:     #0b0d0f;
@@ -63,6 +68,26 @@
     --glass-line:  rgba(255, 255, 255, .10);
     --nav-bg:      rgba(0, 0, 0, .66);
   }
+}
+
+:root[data-theme="dark"] {
+
+    --bg:          #000000;
+    --bg-elevated: #0e1012;
+    --bg-dark:     #0b0d0f;
+    --ink:         #f5f7f8;
+    --ink-2:       #a9aeb3;
+    --ink-3:       #74787d;
+    --line:        rgba(255, 255, 255, .14);
+    --line-soft:   rgba(255, 255, 255, .08);
+
+    --accent:      #3cb9f2;
+    --accent-hi:   #67e8f9;
+    --accent-soft: rgba(60, 185, 242, .12);
+
+    --glass:       rgba(22, 25, 28, .58);
+    --glass-line:  rgba(255, 255, 255, .10);
+    --nav-bg:      rgba(0, 0, 0, .66);
 }
 
 /* ── Base ─────────────────────────────────────────────────── */
