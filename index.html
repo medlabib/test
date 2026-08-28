@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Dracoss — Water, used again.</title>
-  <meta name="description" content="Dracoss builds smart systems that capture, treat and return water to use — instantly, without chemicals, powered by the sun. Wastewater recycling, IoT telemetry and filtration, engineered in Tunis." />
+  <title>Dracoss — L’eau, réutilisée.</title>
+  <meta name="description" content="Dracoss conçoit des systèmes intelligents qui captent, traitent et remettent l’eau en service — instantanément, sans produits chimiques, à l’énergie solaire. Recyclage des eaux usées, télémétrie IoT et filtration, conçus à Tunis." />
   <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Dracoss — Water, used again." />
-  <meta property="og:description" content="Smart water recycling, filtration and reuse. Engineered in Tunis." />
+  <meta property="og:locale" content="fr_TN" />
+  <meta property="og:title" content="Dracoss — L’eau, réutilisée." />
+  <meta property="og:description" content="Recyclage, filtration et réemploi intelligents de l’eau. Conçus à Tunis." />
   <meta property="og:url" content="https://www.dracoss.tn/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +19,7 @@
   <link rel="stylesheet" href="/src/css/main.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Aller au contenu</a>
 
   <!-- Persistent WebGL stage. Sits behind the page and is revealed by transparent sections. -->
   <div class="webgl" aria-hidden="true">
@@ -28,152 +29,155 @@
 
   <header class="nav" id="nav">
     <div class="nav__inner">
-      <a class="nav__brand" href="#top" aria-label="Dracoss — home">
+      <a class="nav__brand" href="#top" aria-label="Dracoss — accueil">
         <svg class="nav__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M12 2.5c4.2 4.6 6.6 8 6.6 11.1A6.6 6.6 0 0 1 12 20.2a6.6 6.6 0 0 1-6.6-6.6C5.4 10.5 7.8 7.1 12 2.5Z" />
         </svg>
         <span class="nav__word">Dracoss</span>
       </a>
 
-      <nav class="nav__links" aria-label="Primary">
-        <a href="#problem">Why</a>
-        <a href="#process">How it works</a>
+      <nav class="nav__links" aria-label="Navigation principale">
+        <a href="#probleme">Pourquoi</a>
+        <a href="#fonctionnement">Fonctionnement</a>
         <a href="#hydreau">Hydreau</a>
         <a href="#filtration">Filtration</a>
         <a href="#impact">Impact</a>
       </nav>
 
-      <a class="btn btn--sm btn--primary nav__cta" href="#contact">Contact</a>
+      <a class="btn btn--sm btn--primary nav__cta" href="#contact">Nous contacter</a>
 
-      <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+      <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Ouvrir le menu">
         <span></span><span></span>
       </button>
     </div>
   </header>
 
   <div class="menu" id="navMenu" hidden>
-    <nav class="menu__list" aria-label="Mobile">
-      <a href="#problem"><span>Why</span></a>
-      <a href="#process"><span>How it works</span></a>
+    <nav class="menu__list" aria-label="Navigation mobile">
+      <a href="#probleme"><span>Pourquoi</span></a>
+      <a href="#fonctionnement"><span>Fonctionnement</span></a>
       <a href="#hydreau"><span>Hydreau</span></a>
       <a href="#filtration"><span>Filtration</span></a>
       <a href="#impact"><span>Impact</span></a>
-      <a href="#company"><span>Company</span></a>
-      <a href="#contact"><span>Contact</span></a>
+      <a href="#entreprise"><span>L’entreprise</span></a>
+      <a href="#contact"><span>Nous contacter</span></a>
     </nav>
   </div>
 
   <main id="main">
     <span id="top"></span>
 
-    <!-- ── HERO ─────────────────────────────────────────────── -->
+    <!-- ── HÉRO ─────────────────────────────────────────────── -->
     <section class="stage hero" data-stage>
       <div class="hero__slot">
-        <div class="stage__anchor" data-anchor data-preset="hero"></div>
+        <div class="stage__anchor" data-anchor data-pose="hydreauHero"></div>
       </div>
       <div class="wrap hero__content">
-        <p class="eyebrow reveal">Tunis, Tunisia — since 2021</p>
+        <p class="eyebrow reveal">Tunis, Tunisie — depuis 2021</p>
         <h1 class="hero__title reveal" data-delay="1">
-          Water,<br /><em>used again.</em>
+          L’eau,<br /><em>réutilisée.</em>
         </h1>
         <p class="lead hero__lead reveal" data-delay="2">
-          Dracoss builds smart systems that capture, treat and return water to use —
-          instantly, without chemicals, powered by the sun.
+          Dracoss conçoit des systèmes intelligents qui captent, traitent et remettent l’eau
+          en service — instantanément, sans produits chimiques, à l’énergie solaire.
         </p>
         <div class="hero__actions reveal" data-delay="3">
-          <a class="btn btn--primary" href="#hydreau">Explore Hydreau</a>
-          <a class="btn btn--ghost" href="#contact">Talk to us <span aria-hidden="true">→</span></a>
+          <a class="btn btn--primary" href="#hydreau">Découvrir Hydreau</a>
+          <a class="btn btn--ghost" href="#contact">Nous écrire <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
 
-    <!-- ── FACTS ────────────────────────────────────────────── -->
-    <section class="pane facts" aria-label="Key figures">
+    <!-- ── CHIFFRES ─────────────────────────────────────────── -->
+    <section class="pane facts" aria-label="Chiffres clés">
       <div class="wrap facts__grid">
         <div class="fact reveal">
           <span class="fact__num" data-count="500">500</span>
-          <span class="fact__label">Tap purifiers installed in Kairouan</span>
+          <span class="fact__label">Purificateurs de robinet installés à Kairouan</span>
         </div>
         <div class="fact reveal" data-delay="1">
-          <span class="fact__num" data-count="2000" data-suffix="+">2,000+</span>
-          <span class="fact__label">People given access to clean drinking water</span>
+          <span class="fact__num" data-count="2000" data-suffix=" +">2 000 +</span>
+          <span class="fact__label">Personnes ayant accès à une eau potable</span>
         </div>
         <div class="fact reveal" data-delay="2">
           <span class="fact__num" data-count="6" data-suffix=" L/min">6 L/min</span>
-          <span class="fact__label">Filtered flow — around 3× a typical filter</span>
+          <span class="fact__label">Débit filtré, environ 3× un filtre classique</span>
         </div>
         <div class="fact reveal" data-delay="3">
-          <span class="fact__num" data-count="85" data-suffix="%">85%</span>
-          <span class="fact__label">Lower CO₂ footprint per refill cartridge</span>
+          <span class="fact__num" data-count="85" data-suffix=" %">85 %</span>
+          <span class="fact__label">D’empreinte CO₂ en moins par cartouche</span>
         </div>
       </div>
     </section>
 
-    <!-- ── PROBLEM ──────────────────────────────────────────── -->
-    <section class="pane pane--dark problem" id="problem">
+    <!-- ── PROBLÈME ─────────────────────────────────────────── -->
+    <section class="pane pane--dark problem" id="probleme">
       <div class="wrap">
-        <p class="eyebrow eyebrow--on-dark reveal">The problem</p>
+        <p class="eyebrow eyebrow--on-dark reveal">Le problème</p>
         <h2 class="display reveal" data-delay="1">
-          The water we waste<br />is the water we need.
+          L’eau que nous gaspillons<br />est celle qui nous manque.
         </h2>
         <div class="problem__cols">
           <p class="lead reveal" data-delay="2">
-            Across Tunisia, water is scarce and getting scarcer. Yet most of what a home,
-            a hotel or a restaurant uses is discharged after a single pass — greywater from
-            washing machines and dryers, condensate from air conditioning, rain from the roof.
+            En Tunisie, l’eau se raréfie. Pourtant, l’essentiel de ce qu’un logement, un hôtel
+            ou un restaurant consomme part à l’égout après un seul usage : les eaux grises des
+            machines à laver et des sèche-linge, les condensats de climatisation, la pluie
+            tombée sur le toit.
           </p>
           <p class="lead reveal" data-delay="3">
-            Conventional treatment is centralised, slow and chemical-heavy. It happens far away,
-            long after the water has left the building. We think the loop should close where the
-            water is actually used.
+            Le traitement classique est centralisé, lent et chargé en produits chimiques. Il a
+            lieu très loin, longtemps après que l’eau a quitté le bâtiment. Nous pensons que la
+            boucle doit se refermer là où l’eau est réellement utilisée.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- ── PROCESS ──────────────────────────────────────────── -->
-    <section class="stage stage--split" id="process" data-stage>
+    <!-- ── FONCTIONNEMENT ───────────────────────────────────── -->
+    <section class="stage stage--split" id="fonctionnement" data-stage>
       <div class="wrap stage__split">
         <div class="stage__copy">
-          <p class="eyebrow reveal">How it works</p>
-          <h2 class="display reveal" data-delay="1">Four steps.<br />One closed loop.</h2>
+          <p class="eyebrow reveal">Fonctionnement</p>
+          <h2 class="display reveal" data-delay="1">Quatre étapes.<br />Une boucle fermée.</h2>
           <p class="lead reveal" data-delay="2">
-            Water arrives dirty and leaves usable — in the same building, in the same minute,
-            with nothing added to it along the way.
+            L’eau arrive sale et repart utilisable — dans le même bâtiment, dans la même
+            minute, sans rien y ajouter.
           </p>
         </div>
         <div class="stage__slot">
-          <div class="stage__anchor" data-anchor data-preset="turbulence"></div>
+          <div class="stage__anchor" data-anchor data-pose="hydreauTurn"></div>
         </div>
       </div>
     </section>
 
-    <section class="pane steps-pane" aria-label="The process, step by step">
+    <section class="pane steps-pane" aria-label="Le procédé, étape par étape">
       <div class="wrap">
         <ol class="steps">
           <li class="step reveal">
             <span class="step__num">01</span>
-            <h3>Capture</h3>
-            <p>Greywater from washing machines and dryers, condensate from air conditioning and
-               rainwater are collected at the source instead of going to the drain.</p>
+            <h3>Capter</h3>
+            <p>Les eaux grises des machines à laver et des sèche-linge, les condensats de
+               climatisation et l’eau de pluie sont collectés à la source, au lieu de partir
+               à l’égout.</p>
           </li>
           <li class="step reveal" data-delay="1">
             <span class="step__num">02</span>
-            <h3>Treat</h3>
-            <p>A chemical-free engine treats the water in line and on demand, so it is ready to
-               use again in the same building — not weeks later, somewhere else.</p>
+            <h3>Traiter</h3>
+            <p>Un moteur sans produits chimiques traite l’eau en ligne et à la demande : elle
+               est prête à resservir dans le même bâtiment, et non des semaines plus tard,
+               ailleurs.</p>
           </li>
           <li class="step reveal" data-delay="2">
             <span class="step__num">03</span>
-            <h3>Understand</h3>
-            <p>Connected sensors log consumption and water quality continuously. Machine learning
-               turns that stream into patterns you can act on.</p>
+            <h3>Comprendre</h3>
+            <p>Des capteurs connectés relèvent en continu la consommation et la qualité de
+               l’eau. L’apprentissage automatique transforme ce flux en tendances exploitables.</p>
           </li>
           <li class="step reveal" data-delay="3">
             <span class="step__num">04</span>
-            <h3>Reuse</h3>
-            <p>Treated water is returned to service. A photovoltaic unit with an integrated
-               lithium battery keeps the whole loop running on renewable energy.</p>
+            <h3>Réutiliser</h3>
+            <p>L’eau traitée retourne en service. Un module photovoltaïque à batterie lithium
+               intégrée alimente toute la boucle en énergie renouvelable.</p>
           </li>
         </ol>
       </div>
@@ -184,90 +188,102 @@
       <div class="wrap hydreau__grid">
         <div class="hydreau__sticky">
           <p class="eyebrow eyebrow--on-dark reveal">Hydreau</p>
-          <h2 class="display reveal" data-delay="1">A smart engine<br />for wastewater.</h2>
+          <h2 class="display reveal" data-delay="1">Un moteur intelligent<br />pour les eaux usées.</h2>
           <p class="lead reveal" data-delay="2">
-            Hydreau is built for the places that use the most and waste the most — restaurants,
-            hotels and food service. It treats wastewater instantly, without chemicals, and tells
-            you exactly what it saved.
+            Hydreau est conçu pour ceux qui consomment — et gaspillent — le plus : restaurants,
+            hôtels et restauration collective. Il traite les eaux usées instantanément, sans
+            produits chimiques, et vous dit exactement ce qu’il a économisé.
           </p>
-          <a class="btn btn--primary reveal" data-delay="3" href="#contact">Request an assessment</a>
+          <a class="btn btn--primary reveal" data-delay="3" href="#contact">Demander une étude</a>
         </div>
 
         <ul class="specs">
           <li class="spec reveal">
-            <h3>Chemical-free treatment</h3>
-            <p>No dosing, no consumable chemistry, no handling. The treatment stage is physical and
-               continuous.</p>
+            <h3>Traitement sans produits chimiques</h3>
+            <p>Aucun dosage, aucune chimie consommable, aucune manipulation. L’étape de
+               traitement est physique et continue.</p>
           </li>
           <li class="spec reveal" data-delay="1">
-            <h3>Instant and in line</h3>
-            <p>Water is treated as it flows, at the point of use, so there is no holding tank waiting
-               on a batch cycle.</p>
+            <h3>Instantané et en ligne</h3>
+            <p>L’eau est traitée au fil de l’écoulement, au point d’usage : ni cuve d’attente,
+               ni cycle par lots.</p>
           </li>
           <li class="spec reveal" data-delay="2">
-            <h3>Solar powered</h3>
-            <p>A photovoltaic unit with an integrated lithium battery runs the system on renewable
-               energy, with grid as backup.</p>
+            <h3>Alimenté par le soleil</h3>
+            <p>Un module photovoltaïque à batterie lithium intégrée fait fonctionner le système
+               en énergie renouvelable, le réseau servant de secours.</p>
           </li>
           <li class="spec reveal" data-delay="3">
-            <h3>Connected by default</h3>
-            <p>An IoT layer streams consumption and water-quality data from every unit, with no
-               separate metering to install.</p>
+            <h3>Connecté par défaut</h3>
+            <p>Une couche IoT transmet les données de consommation et de qualité de l’eau de
+               chaque unité, sans compteur supplémentaire à installer.</p>
           </li>
           <li class="spec reveal" data-delay="4">
-            <h3>Learns your building</h3>
-            <p>Machine learning models your usage over time and surfaces where water — and money —
-               is being lost.</p>
+            <h3>Il apprend votre bâtiment</h3>
+            <p>Des modèles d’apprentissage automatique suivent vos usages dans le temps et
+               révèlent où l’eau — et l’argent — se perdent.</p>
           </li>
           <li class="spec reveal" data-delay="5">
-            <h3>Self-cleaning</h3>
-            <p>An automatic cleaning cycle keeps performance stable between services, so maintenance
-               stays predictable.</p>
+            <h3>Autonettoyant</h3>
+            <p>Un cycle de nettoyage automatique maintient les performances entre les services :
+               la maintenance reste prévisible.</p>
           </li>
         </ul>
       </div>
     </section>
 
     <!-- ── FILTRATION ───────────────────────────────────────── -->
-    <section class="pane filtration" id="filtration">
+    <section class="pane filtration-intro" id="filtration">
       <div class="wrap">
         <header class="section-head section-head--center">
           <p class="eyebrow reveal">Filtration</p>
-          <h2 class="display reveal" data-delay="1">Cleaner water,<br />at every tap.</h2>
+          <h2 class="display reveal" data-delay="1">Une eau plus propre,<br />à chaque robinet.</h2>
           <p class="lead reveal" data-delay="2">
-            The same thinking, scaled down to a single fixture. Fit it in minutes, refill it in
-            seconds, recycle the cartridge when you are done.
+            La même approche, ramenée à un seul point d’eau. Installation en quelques minutes,
+            recharge en quelques secondes, cartouche recyclable en fin de vie.
           </p>
         </header>
+      </div>
+    </section>
 
-        <div class="cards">
-          <article class="card reveal">
-            <div class="card__art card__art--tap" aria-hidden="true"></div>
-            <div class="card__body">
-              <h3>Tap purifier</h3>
-              <p>A faucet-mounted purifier with a replaceable refill cartridge, designed for
-                 everyday drinking water.</p>
-              <dl class="card__specs">
-                <div><dt>Flow rate</dt><dd>6 L/min</dd></div>
-                <div><dt>Cartridge</dt><dd>Fully recyclable</dd></div>
-                <div><dt>CO₂ footprint</dt><dd>85% lower</dd></div>
-              </dl>
-            </div>
-          </article>
+    <section class="stage stage--split" data-stage aria-label="Purificateur de robinet">
+      <div class="wrap stage__split">
+        <div class="stage__copy">
+          <p class="eyebrow reveal">Purificateur de robinet</p>
+          <h2 class="display display--sm reveal" data-delay="1">Pensé pour l’eau<br />de tous les jours.</h2>
+          <p class="lead reveal" data-delay="2">
+            Il se monte directement sur le robinet et reçoit une cartouche de recharge
+            remplaçable. Le débit reste celui d’un robinet normal.
+          </p>
+          <dl class="spec-list reveal" data-delay="3">
+            <div><dt>Débit</dt><dd>6 L/min</dd></div>
+            <div><dt>Cartouche</dt><dd>Entièrement recyclable</dd></div>
+            <div><dt>Empreinte CO₂</dt><dd>85&nbsp;% en moins</dd></div>
+          </dl>
+        </div>
+        <div class="stage__slot">
+          <div class="stage__anchor" data-anchor data-pose="tapHero"></div>
+        </div>
+      </div>
+    </section>
 
-          <article class="card reveal" data-delay="1">
-            <div class="card__art card__art--shower" aria-hidden="true"></div>
-            <div class="card__body">
-              <h3>Shower filter</h3>
-              <p>A drop-in filtration cartridge for the shower, for softer water without changing
-                 the fitting.</p>
-              <dl class="card__specs">
-                <div><dt>Install</dt><dd>Tool-free</dd></div>
-                <div><dt>Cartridge</dt><dd>Refill, don't replace</dd></div>
-                <div><dt>Chemicals</dt><dd>None added</dd></div>
-              </dl>
-            </div>
-          </article>
+    <section class="stage stage--split" data-stage aria-label="Filtre de douche">
+      <div class="wrap stage__split">
+        <div class="stage__slot">
+          <div class="stage__anchor" data-anchor data-pose="showerHero"></div>
+        </div>
+        <div class="stage__copy">
+          <p class="eyebrow reveal">Filtre de douche</p>
+          <h2 class="display display--sm reveal" data-delay="1">Une eau plus douce,<br />sans changer de robinetterie.</h2>
+          <p class="lead reveal" data-delay="2">
+            La cartouche s’intercale entre le flexible et la pomme de douche. On la recharge
+            au lieu de la jeter.
+          </p>
+          <dl class="spec-list reveal" data-delay="3">
+            <div><dt>Installation</dt><dd>Sans outil</dd></div>
+            <div><dt>Cartouche</dt><dd>Rechargeable</dd></div>
+            <div><dt>Produits chimiques</dt><dd>Aucun ajout</dd></div>
+          </dl>
         </div>
       </div>
     </section>
@@ -276,46 +292,46 @@
     <section class="stage stage--split" id="impact" data-stage>
       <div class="wrap stage__split">
         <div class="stage__slot">
-          <div class="stage__anchor" data-anchor data-preset="network"></div>
+          <div class="stage__anchor" data-anchor data-pose="tapDetail"></div>
         </div>
         <div class="stage__copy">
           <p class="eyebrow reveal">Impact</p>
-          <h2 class="display reveal" data-delay="1">500 taps<br />in Kairouan.</h2>
+          <h2 class="display reveal" data-delay="1">500 robinets<br />à Kairouan.</h2>
           <p class="lead reveal" data-delay="2">
-            Together with Sanofi, JCI Hajeb Laayoun and Enda inter-arabe, we installed 500 Dracoss
-            tap purifiers across Kairouan — giving more than 2,000 people access to clean drinking
-            water where they already live and work.
+            Avec Sanofi, la JCI Hajeb Laayoun et Enda inter-arabe, nous avons installé 500
+            purificateurs Dracoss à Kairouan — donnant à plus de 2 000 personnes accès à une
+            eau potable là où elles vivent et travaillent déjà.
           </p>
           <p class="reveal" data-delay="3">
-            It is the model we want to repeat: infrastructure small enough to deploy quickly, and
-            connected enough to prove it is working.
+            C’est le modèle que nous voulons répéter : une infrastructure assez petite pour
+            être déployée vite, et assez connectée pour prouver qu’elle fonctionne.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- ── COMPANY ──────────────────────────────────────────── -->
-    <section class="pane company" id="company">
+    <!-- ── ENTREPRISE ───────────────────────────────────────── -->
+    <section class="pane company" id="entreprise">
       <div class="wrap">
         <header class="section-head section-head--center">
-          <p class="eyebrow reveal">Company</p>
-          <h2 class="display reveal" data-delay="1">Engineered in Tunis.</h2>
+          <p class="eyebrow reveal">L’entreprise</p>
+          <h2 class="display reveal" data-delay="1">Conçu à Tunis.</h2>
           <p class="lead reveal" data-delay="2">
-            Dracoss was founded in 2021 to treat water scarcity as an engineering problem you can
-            solve building by building.
+            Dracoss a été fondée en 2021 pour traiter la raréfaction de l’eau comme un problème
+            d’ingénierie — que l’on résout bâtiment par bâtiment.
           </p>
         </header>
 
         <div class="recognition">
           <div class="recognition__block reveal">
-            <h3 class="recognition__title">Recognition</h3>
+            <h3 class="recognition__title">Distinctions</h3>
             <ul class="pill-list">
-              <li>Top 10 water management startups to watch, 2023</li>
-              <li>HackerNoon Startup of the Year 2024 — Tunis</li>
+              <li>Top 10 des startups de gestion de l’eau à suivre, 2023</li>
+              <li>Startup de l’année HackerNoon 2024 — Tunis</li>
             </ul>
           </div>
           <div class="recognition__block reveal" data-delay="1">
-            <h3 class="recognition__title">Backed &amp; supported by</h3>
+            <h3 class="recognition__title">Soutenue par</h3>
             <ul class="pill-list">
               <li>Startup Tunisia</li>
               <li>ChangemakerXchange</li>
@@ -331,20 +347,20 @@
     <!-- ── CONTACT ──────────────────────────────────────────── -->
     <section class="stage contact" id="contact" data-stage>
       <div class="stage__slot stage__slot--band">
-        <div class="stage__anchor" data-anchor data-preset="reuse"></div>
+        <div class="stage__anchor" data-anchor data-pose="hydreauCalm"></div>
       </div>
       <div class="wrap contact__content">
-        <p class="eyebrow reveal">Get in touch</p>
+        <p class="eyebrow reveal">Nous contacter</p>
         <h2 class="display display--xl reveal" data-delay="1">
-          Let’s put your water<br />back to work.
+          Remettons votre eau<br />au travail.
         </h2>
         <p class="lead reveal" data-delay="2">
-          Tell us about your site — a restaurant, a hotel, a building, a district — and we will
-          come back with what a closed loop would look like for it.
+          Parlez-nous de votre site — un restaurant, un hôtel, un immeuble, un quartier — et
+          nous revenons vers vous avec ce à quoi ressemblerait une boucle fermée.
         </p>
         <div class="contact__actions reveal" data-delay="3">
-          <!-- PLACEHOLDER: confirm the real inbox before launch (see README). -->
-          <a class="btn btn--primary btn--lg" href="mailto:contact@dracoss.tn">Email us</a>
+          <!-- PLACEHOLDER : confirmer la vraie adresse avant la mise en ligne (voir README). -->
+          <a class="btn btn--primary btn--lg" href="mailto:contact@dracoss.tn">Nous écrire</a>
           <a class="btn btn--ghost btn--lg" href="https://www.linkedin.com/company/dracoss" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -360,21 +376,21 @@
         <span>Dracoss</span>
       </div>
 
-      <nav class="footer__nav" aria-label="Footer">
+      <nav class="footer__nav" aria-label="Navigation de pied de page">
         <div>
-          <h4>Product</h4>
+          <h4>Produits</h4>
           <a href="#hydreau">Hydreau</a>
-          <a href="#filtration">Tap purifier</a>
-          <a href="#filtration">Shower filter</a>
+          <a href="#filtration">Purificateur de robinet</a>
+          <a href="#filtration">Filtre de douche</a>
         </div>
         <div>
-          <h4>Company</h4>
-          <a href="#problem">Why Dracoss</a>
+          <h4>L’entreprise</h4>
+          <a href="#probleme">Pourquoi Dracoss</a>
           <a href="#impact">Impact</a>
-          <a href="#company">Recognition</a>
+          <a href="#entreprise">Distinctions</a>
         </div>
         <div>
-          <h4>Connect</h4>
+          <h4>Nous suivre</h4>
           <a href="https://www.linkedin.com/company/dracoss" target="_blank" rel="noopener">LinkedIn</a>
           <a href="https://www.instagram.com/dracoss_tn/" target="_blank" rel="noopener">Instagram</a>
           <a href="https://www.facebook.com/99Drac/" target="_blank" rel="noopener">Facebook</a>
@@ -382,8 +398,8 @@
       </nav>
     </div>
     <div class="wrap footer__legal">
-      <p>© <span id="year">2026</span> Dracoss. Tunis, Tunisia.</p>
-      <p>Water, used again.</p>
+      <p>© <span id="year">2026</span> Dracoss. Tunis, Tunisie.</p>
+      <p>L’eau, réutilisée.</p>
     </div>
   </footer>
 

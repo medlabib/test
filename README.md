@@ -1,97 +1,113 @@
-# Dracoss — website
+# Dracoss — site web
 
-A redesign of [dracoss.tn](https://www.dracoss.tn/): a single-page site for Dracoss,
-the Tunis-based water recycling and filtration company.
+Refonte de [dracoss.tn](https://www.dracoss.tn/) : un site d'une seule page pour
+Dracoss, l'entreprise tunisoise de recyclage et de filtration de l'eau.
 
-English throughout. Apple-like art direction — very large display type, tight
-tracking, generous whitespace, translucent chrome, restrained motion — with a
-Three.js scroll animation that runs on both mobile and desktop.
+Tout est en français. Direction artistique proche d'Apple — très grands
+caractères d'affichage, interlettrage resserré, beaucoup de blanc, chrome
+translucide, animation sobre — avec un rendu 3D des produits piloté par le
+défilement, sur mobile comme sur ordinateur.
 
-## Run it
+## Lancer le projet
 
 ```bash
 npm install
-npm run dev      # dev server
-npm run build    # production build into dist/
-npm run preview  # serve the production build
+npm run dev      # serveur de développement
+npm run build    # build de production dans dist/
+npm run preview  # sert le build de production
 ```
 
-Static output. `dist/` can be dropped on any static host — Netlify, Vercel,
-Cloudflare Pages, S3, nginx.
+Le résultat est statique. `dist/` peut être déposé sur n'importe quel
+hébergeur statique — Netlify, Vercel, Cloudflare Pages, S3, nginx.
 
-## Structure
+## Arborescence
 
 ```
-index.html            markup and copy
-src/css/main.css      design tokens and layout
-src/js/main.js        nav, mobile menu, scroll reveals, counters
-src/js/scene.js       the Three.js stage
-src/js/shaders.js     GLSL for the orb and the droplet field
+index.html            balisage et contenu rédactionnel
+src/css/main.css      jetons de design et mise en page
+src/js/main.js        navigation, menu mobile, apparitions au défilement, compteurs
+src/js/scene.js       la scène Three.js
+src/js/products.js    les trois produits, construits en géométrie
 public/favicon.svg
 ```
 
-## The scroll animation
+## L'animation au défilement
 
-One fixed WebGL canvas sits behind the page. Sections come in two kinds:
+Un seul canevas WebGL fixe se trouve derrière la page. Les sections sont de
+deux types :
 
-- `.pane` — opaque, so it covers the canvas as it scrolls over.
-- `.stage` — transparent, so the canvas shows through.
+- `.pane` — opaque, elle recouvre le canevas en défilant par-dessus ;
+- `.stage` — transparente, elle laisse voir le canevas.
 
-The subject is a water orb: an icosphere displaced along its normals by two
-octaves of 3D simplex noise, with normals recomputed from neighbouring samples
-so lighting tracks the displaced surface rather than the underlying sphere. A
-field of droplets orbits it, fading out with distance so it reads as a halo.
+Trois produits y sont modélisés en géométrie réelle plutôt qu'en forme
+abstraite : le moteur **Hydreau**, le **purificateur de robinet** et le
+**filtre de douche**. L'éclairage vient d'une carte d'environnement, ce sont
+donc les matériaux qui font le rendu — aluminium brossé, graphite, céramique
+blanche, chrome. Pas de `transmission` : elle exige sa propre cible de rendu à
+chaque image et coûte, sur téléphone, plus que ce qu'elle apporte à cette
+taille.
 
-Choreography is **anchored to the DOM, not to a scroll percentage.** Every
-`[data-anchor]` element names a preset and a position:
+La chorégraphie est **arrimée au DOM, pas à un pourcentage de défilement.**
+Chaque élément `[data-anchor]` désigne une pose :
 
 ```html
-<div class="stage__anchor" data-anchor data-preset="turbulence"></div>
+<div class="stage__anchor" data-anchor data-pose="tapHero"></div>
 ```
 
-Each frame the scene finds the two anchors nearest the centre of the viewport
-and blends between them, weighted by how centred each one is. That is what keeps
-the animation aligned on a phone and on a 27" display without breakpoint-specific
-keyframes — the layout moves, and the animation follows it.
+À chaque image, la scène repère l'ancre la plus proche du centre de la fenêtre,
+y déplace le produit, et le fait tourner selon la distance déjà parcourue par
+cette ancre dans la fenêtre — **c'est le défilement qui fait tourner l'objet.**
+La position et l'échelle se fondent entre les deux ancres les plus proches.
+C'est ce qui maintient l'animation alignée sur un téléphone comme sur un écran
+27" sans images-clés spécifiques à chaque point de rupture : la mise en page
+bouge, l'animation suit.
 
-The presets carry the story: `hero` (clear), `turbulence` (agitated, clouded —
-wastewater arriving), `network` (tight and dense — the connected fleet), `reuse`
-(settled and bright — the loop closed). Each names a radius, noise amplitude and
-frequency, speed, spin, three colours and a droplet spread.
+Chaque pose nomme le produit à afficher, son angle au centre de la fenêtre, la
+rotation balayée sur un passage complet, et son échelle. Les produits partagent
+leurs matériaux : le passage de l'un à l'autre se fait donc par relais — le
+sortant s'efface, l'entrant apparaît — et non par fondu croisé, qui ferait se
+disputer la même opacité.
 
-To add a stage, add a transparent section and drop an anchor into the column
-where the orb should sit. No JavaScript changes needed.
+Pour ajouter une étape, il suffit d'ajouter une section transparente et d'y
+déposer une ancre dans la colonne où le produit doit apparaître. Aucune
+modification de JavaScript n'est nécessaire.
 
-### Performance and fallbacks
+### Performance et solutions de repli
 
-- Device pixel ratio capped at 2 (1.75 on small screens).
-- Sphere subdivision drops from 5 to 4 and the droplet count from 760 to 320
-  below 820px. Subdivision is the knob that decides whether a phone holds 60fps —
-  each vertex runs six noise samples.
-- Damping is frame-rate independent, so a 120Hz display does not chase four
-  times faster than a 30Hz one.
-- Rendering pauses when the tab is hidden.
-- `prefers-reduced-motion`, no WebGL, or a lost context all fall back to a
-  static CSS gradient. Scroll reveals become instant.
+- Densité de pixels plafonnée à 2 (1,75 sur petit écran).
+- Résolution de la fenêtre recalculée au redimensionnement et à la rotation.
+- Amortissement indépendant de la fréquence d'images : un écran 120 Hz ne
+  rattrape pas quatre fois plus vite qu'un écran 30 Hz.
+- Le rendu se met en pause quand l'onglet est masqué.
+- `prefers-reduced-motion`, l'absence de WebGL ou une perte de contexte
+  basculent sur un dégradé CSS statique. Les apparitions au défilement
+  deviennent instantanées.
 
-Light and dark themes both ship, driven by `prefers-color-scheme`.
+Les thèmes clair et sombre sont tous deux traités, via `prefers-color-scheme`
+et via un attribut `data-theme` explicite.
 
-## Before launch
+## Avant la mise en ligne
 
-- **Contact address.** `index.html` uses `mailto:contact@dracoss.tn` as a
-  placeholder — swap it for the real inbox, or wire up a form.
-- **Product imagery.** The two filtration cards use CSS gradients where product
-  photography should go (`.card__art--tap`, `.card__art--shower`).
-- **Open Graph image.** `og:title` and `og:description` are set; add an
-  `og:image` once artwork exists.
-- **Figures.** The numbers on the page (500 purifiers in Kairouan, 2,000+
-  people, 6 L/min, 85% lower CO₂ per cartridge) come from Dracoss's own
-  published materials. Confirm them before they go live.
+- **Adresse de contact.** `index.html` utilise `mailto:contact@dracoss.tn`
+  comme espace réservé — à remplacer par la vraie boîte de réception, ou à
+  relier à un formulaire.
+- **Les produits sont des modèles 3D, pas des relevés.** Les formes ont été
+  dessinées à partir de la description publique des produits, sans plans ni
+  photographies. Il faut les faire valider — ou les remplacer par de vrais
+  rendus si des fichiers CAO existent.
+- **Image Open Graph.** `og:title` et `og:description` sont renseignés ;
+  ajouter `og:image` quand un visuel existera.
+- **Chiffres.** Les données affichées (500 purificateurs à Kairouan,
+  2 000 personnes et plus, 6 L/min, 85 % d'empreinte CO₂ en moins) proviennent
+  des publications de Dracoss. À confirmer avant la mise en ligne.
+- **Affichage du produit.** Le petit écran du modèle Hydreau affiche « 142 L »
+  à titre d'illustration (`displayTexture()` dans `products.js`).
 
-## Content sources
+## Sources du contenu
 
-Copy was written from publicly available material about Dracoss — the Kairouan
-deployment with Sanofi, JCI Hajeb Laayoun and Enda inter-arabe; the Hydreau
-wastewater engine; the tap and shower filtration cartridges; and the 2023 and
-2024 recognitions. The live site was not reachable from the build environment,
-so **every claim should be checked against what the team wants to say.**
+Les textes ont été écrits à partir de sources publiques sur Dracoss : le
+déploiement de Kairouan avec Sanofi, la JCI Hajeb Laayoun et Enda inter-arabe ;
+le moteur Hydreau ; les cartouches de filtration pour robinet et douche ; les
+distinctions de 2023 et 2024. Le site en ligne n'était pas joignable depuis
+l'environnement de développement : **chaque affirmation doit être relue par
+l'équipe.**

@@ -1,73 +1,55 @@
 /**
- * Scroll-driven WebGL stage.
+ * Scroll-driven product stage.
  *
- * A single fixed canvas sits behind the page. Sections marked `.stage` are
- * transparent, so the orb is revealed through them and hidden behind the
- * opaque `.pane` sections as they scroll over it.
+ * One fixed canvas sits behind the page. Sections come in two kinds:
+ * `.pane` is opaque and covers the canvas, `.stage` is transparent and
+ * reveals it. Each stage holds a `[data-anchor]` element naming a pose.
  *
- * Choreography is anchored to the DOM rather than to a global scroll
- * percentage: every `[data-anchor]` element names a preset and a position.
- * Each frame the orb blends between the two anchors nearest the centre of
- * the viewport, so the animation stays aligned at any viewport size — phone
- * or desktop — without breakpoint-specific keyframes.
+ * The choreography is anchored to the DOM, not to a scroll percentage.
+ * Every frame the scene finds the anchor nearest the centre of the
+ * viewport, moves the product to it, and turns the product by how far
+ * that anchor has travelled through the viewport — so scrolling rotates
+ * it. Position and scale cross-fade between the two nearest anchors.
+ * That keeps the animation aligned at any viewport size, phone or
+ * desktop, with no breakpoint-specific keyframes.
  */
 
 import {
-  Color,
-  IcosahedronGeometry,
-  Mesh,
+  ACESFilmicToneMapping,
+  Group,
+  DirectionalLight,
   MathUtils,
   PerspectiveCamera,
-  Points,
-  BufferGeometry,
-  BufferAttribute,
+  PMREMGenerator,
   Scene,
-  ShaderMaterial,
-  LinearSRGBColorSpace,
+  SRGBColorSpace,
   WebGLRenderer,
 } from 'three';
 
-import { orbVertex, orbFragment, dropVertex, dropFragment } from './shaders.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+import {
+  createMaterials,
+  createHydreau,
+  createTapPurifier,
+  createShowerFilter,
+} from './products.js';
 
 /**
- * Each preset is a state of the water: murky and turbulent through
- * treatment, then clear and calm once it is back in service.
+ * Each pose names the product to show and how to present it. `spin` is how
+ * far it turns across a full pass through the viewport, in radians.
  */
-const PRESETS = {
-  /* Clear and calm: water already back in service. */
-  hero: {
-    radius: 1.10, amp: 0.19, freq: 0.95, speed: 0.22, spin: 0.10,
-    colorA: '#063b52', colorB: '#22d3ee', rim: '#a5f3fc',
-    orbOpacity: 0.94, spread: 0.95, dropOpacity: 0.50, dropColor: '#38bdf8',
-  },
-  /* Agitated and clouded: wastewater entering treatment. */
-  turbulence: {
-    radius: 1.16, amp: 0.27, freq: 1.55, speed: 0.72, spin: 0.24,
-    colorA: '#14343d', colorB: '#5f958f', rim: '#a7ded6',
-    orbOpacity: 0.96, spread: 1.10, dropOpacity: 0.58, dropColor: '#2dd4bf',
-  },
-  /* Tight and dense: the connected fleet, seen as data. */
-  network: {
-    radius: 0.94, amp: 0.11, freq: 2.40, speed: 0.42, spin: 0.30,
-    colorA: '#082f49', colorB: '#22d3ee', rim: '#cffafe',
-    orbOpacity: 0.90, spread: 1.35, dropOpacity: 0.72, dropColor: '#22d3ee',
-  },
-  /* Settled and bright: the loop closed. */
-  reuse: {
-    radius: 1.06, amp: 0.17, freq: 0.90, speed: 0.18, spin: 0.08,
-    colorA: '#064e4a', colorB: '#5eead4', rim: '#ecfeff',
-    orbOpacity: 0.92, spread: 0.90, dropOpacity: 0.42, dropColor: '#5eead4',
-  },
+const POSES = {
+  hydreauHero:  { product: 'hydreau', rotX:  0.08, rotY: -0.70, spin: 0.50, scale: 0.80 },
+  hydreauTurn:  { product: 'hydreau', rotX:  0.18, rotY:  0.72, spin: 0.62, scale: 0.86 },
+  tapHero:      { product: 'tap',     rotX:  0.05, rotY: -0.55, spin: 0.48, scale: 1.15 },
+  tapDetail:    { product: 'tap',     rotX:  0.14, rotY:  0.62, spin: 0.55, scale: 1.28 },
+  showerHero:   { product: 'shower',  rotX:  0.07, rotY:  0.50, spin: 0.52, scale: 1.55 },
+  hydreauCalm:  { product: 'hydreau', rotX:  0.06, rotY:  0.42, spin: 0.42, scale: 0.70 },
 };
 
 const CAM_Z = 8;
 const FOV = 42;
-
-/** Numeric preset keys, interpolated every frame. */
-const SCALARS = ['radius', 'amp', 'freq', 'speed', 'spin',
-                 'orbOpacity', 'spread', 'dropOpacity'];
-/** Colour preset keys, interpolated in the same pass. */
-const COLORS = ['colorA', 'colorB', 'rim', 'dropColor'];
 
 function supportsWebGL() {
   try {
@@ -81,24 +63,27 @@ function supportsWebGL() {
   }
 }
 
-/** How centred an element is in the viewport, 1 at the middle and 0 offscreen. */
-function centrality(el, viewportH) {
-  const rect = el.getBoundingClientRect();
-  const center = rect.top + rect.height / 2;
-  const distance = Math.abs(center - viewportH / 2);
+/** Signed position of an element's centre in the viewport: +1 bottom, 0 centre, -1 top. */
+function travel(rect, viewportH) {
+  return MathUtils.clamp(((rect.top + rect.height / 2) - viewportH / 2) / (viewportH / 2), -1, 1);
+}
+
+/** How centred an element is: 1 at the middle, 0 once it is a screen away. */
+function centrality(rect, viewportH) {
+  const distance = Math.abs((rect.top + rect.height / 2) - viewportH / 2);
   const reach = viewportH * 0.95;
   return distance >= reach ? 0 : MathUtils.smoothstep(1 - distance / reach, 0, 1);
 }
 
-export function createWaterScene({ canvas, fallback }) {
+export function createProductScene({ canvas, fallback }) {
   const anchors = [...document.querySelectorAll('[data-anchor]')].map((el) => ({
     el,
-    preset: PRESETS[el.dataset.preset] ?? PRESETS.hero,
+    pose: POSES[el.dataset.pose] ?? POSES.hydreauHero,
   }));
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Reduced motion gets the static gradient instead of a moving orb.
+  // Reduced motion gets the static stand-in instead of a moving render.
   if (!anchors.length || !supportsWebGL() || reducedMotion) {
     if (fallback) fallback.hidden = false;
     return { destroy() {} };
@@ -110,129 +95,87 @@ export function createWaterScene({ canvas, fallback }) {
     antialias: true,
     powerPreference: 'high-performance',
   });
-  // The orb shaders encode to sRGB themselves, so leave the buffer untouched.
-  renderer.outputColorSpace = LinearSRGBColorSpace;
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
   renderer.setClearAlpha(0);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
   camera.position.z = CAM_Z;
 
-  // Fewer triangles and droplets on small screens, where fill rate is the
-  // limit and the orb is physically smaller anyway.
-  const compact = window.matchMedia('(max-width: 820px)').matches;
-  // Subdivision 5 is ~61k vertices and each one runs six noise samples, so
-  // this is the knob that decides whether the page holds 60fps on a phone.
-  const detail = compact ? 4 : 5;
-  const dropCount = compact ? 320 : 760;
+  // A room environment does most of the lighting. Without it, metal and
+  // clearcoat have nothing to reflect and every part reads as flat plastic.
+  const pmrem = new PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = environment.texture;
+  pmrem.dispose();
 
-  /* ── Orb ─────────────────────────────────────────────────── */
+  const key = new DirectionalLight(0xffffff, 1.6);
+  key.position.set(3.2, 4.5, 4.0);
+  scene.add(key);
 
-  const orbUniforms = {
-    uTime:      { value: 0 },
-    uNoiseAmp:  { value: PRESETS.hero.amp },
-    uNoiseFreq: { value: PRESETS.hero.freq },
-    uSpeed:     { value: PRESETS.hero.speed },
-    uColorA:    { value: new Color(PRESETS.hero.colorA) },
-    uColorB:    { value: new Color(PRESETS.hero.colorB) },
-    uColorRim:  { value: new Color(PRESETS.hero.rim) },
-    uOpacity:   { value: 0 },
+  const rim = new DirectionalLight(0xbfe8ff, 0.95);
+  rim.position.set(-3.6, 1.6, -2.6);
+  scene.add(rim);
+
+  const fill = new DirectionalLight(0xffffff, 0.55);
+  fill.position.set(-2.0, -1.2, 3.4);
+  scene.add(fill);
+
+  /* ── Products ────────────────────────────────────────────── */
+
+  const materials = createMaterials();
+  const stage = new Group();
+  scene.add(stage);
+
+  const products = {
+    hydreau: createHydreau(materials),
+    tap: createTapPurifier(materials),
+    shower: createShowerFilter(materials),
   };
 
-  const orb = new Mesh(
-    new IcosahedronGeometry(1, detail),
-    new ShaderMaterial({
-      uniforms: orbUniforms,
-      vertexShader: orbVertex,
-      fragmentShader: orbFragment,
-      transparent: true,
-    })
-  );
-  scene.add(orb);
+  // Collected once so the reveal fade does not walk the graph every frame.
+  const fadeTargets = new Map();
+  for (const [name, group] of Object.entries(products)) {
+    stage.add(group);
+    group.visible = false;
 
-  /* ── Droplet field ───────────────────────────────────────── */
-
-  const positions = new Float32Array(dropCount * 3);
-  const scales = new Float32Array(dropCount);
-  const seeds = new Float32Array(dropCount);
-
-  for (let i = 0; i < dropCount; i += 1) {
-    // Uniform direction, biased radius, so droplets form a shell around the orb.
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-    const r = 1.20 + Math.pow(Math.random(), 0.85) * 1.20;
-
-    positions[i * 3 + 0] = r * Math.sin(phi) * Math.cos(theta);
-    positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-    positions[i * 3 + 2] = r * Math.cos(phi);
-
-    scales[i] = 0.25 + Math.random() * 0.75;
-    seeds[i] = Math.random();
+    const list = [];
+    group.traverse((node) => {
+      if (!node.isMesh) return;
+      node.material.transparent = true;
+      list.push(node.material);
+    });
+    fadeTargets.set(name, list);
   }
-
-  const dropGeometry = new BufferGeometry();
-  dropGeometry.setAttribute('position', new BufferAttribute(positions, 3));
-  dropGeometry.setAttribute('aScale', new BufferAttribute(scales, 1));
-  dropGeometry.setAttribute('aSeed', new BufferAttribute(seeds, 1));
-
-  const dropUniforms = {
-    uTime:       { value: 0 },
-    uSpread:     { value: PRESETS.hero.spread },
-    uSize:       { value: compact ? 2.6 : 3.2 },
-    uPixelRatio: { value: 1 },
-    uColor:      { value: new Color(PRESETS.hero.dropColor) },
-    uOpacity:    { value: 0 },
-  };
-
-  const drops = new Points(
-    dropGeometry,
-    new ShaderMaterial({
-      uniforms: dropUniforms,
-      vertexShader: dropVertex,
-      fragmentShader: dropFragment,
-      transparent: true,
-      depthWrite: false,
-    })
-  );
-  scene.add(drops);
 
   /* ── State ───────────────────────────────────────────────── */
 
-  // `target` is recomputed from the DOM each frame; `current` chases it,
-  // which is what turns discrete section boundaries into a continuous motion.
-  const target = { x: 0, y: 0, reveal: 0 };
-  const current = { x: 0, y: 0, reveal: 0 };
-  for (const key of SCALARS) {
-    target[key] = PRESETS.hero[key];
-    current[key] = PRESETS.hero[key];
-  }
+  const target = { x: 0, y: 0, scale: 1, rotX: 0, rotY: 0, reveal: 0 };
+  const current = { ...target };
 
-  const targetColors = {};
-  const currentColors = {};
-  for (const key of COLORS) {
-    targetColors[key] = new Color(PRESETS.hero[key]);
-    currentColors[key] = new Color(PRESETS.hero[key]);
-  }
-
-  // Reused so the per-frame colour blend does not allocate.
-  const scratchColor = new Color();
-
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  let active = 'hydreau';
+  let pending = 'hydreau';
   let viewport = { w: 1, h: 1, worldW: 1, worldH: 1, sizeScale: 1 };
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+
   let running = true;
   let frame = 0;
   let clock = 0;
   let last = performance.now();
 
+  // The tallest product, used to keep every pose framed the same way.
+  const compact = window.matchMedia('(max-width: 820px)').matches;
+
   function resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
 
-    // Cap DPR: past ~2 the extra pixels cost far more than they show.
+    // Past ~2 the extra pixels cost far more than they show.
     const dpr = Math.min(window.devicePixelRatio || 1, compact ? 1.75 : 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    dropUniforms.uPixelRatio.value = dpr;
 
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -242,7 +185,7 @@ export function createWaterScene({ canvas, fallback }) {
       w, h,
       worldH,
       worldW: worldH * camera.aspect,
-      sizeScale: MathUtils.clamp(w / 1200, 0.60, 1),
+      sizeScale: MathUtils.clamp(w / 1280, 0.62, 1),
     };
   }
 
@@ -255,109 +198,107 @@ export function createWaterScene({ canvas, fallback }) {
   }
 
   /**
-   * Blend the two most-centred anchors. One anchor alone would snap between
-   * sections; two weighted by centrality gives a continuous cross-fade.
+   * Read the layout. The dominant anchor decides which product is on
+   * stage and how far it has turned; position and scale blend with the
+   * runner-up so the move between sections is continuous.
    */
   function sample() {
-    let bestEl = null, bestW = 0, secondEl = null, secondW = 0;
-    let bestPreset = PRESETS.hero, secondPreset = null;
+    let best = null, bestW = 0, bestRect = null;
+    let second = null, secondW = 0, secondRect = null;
 
     for (const anchor of anchors) {
-      const weight = centrality(anchor.el, viewport.h);
+      const rect = anchor.el.getBoundingClientRect();
+      const weight = centrality(rect, viewport.h);
       if (weight <= 0) continue;
+
       if (weight > bestW) {
-        secondEl = bestEl; secondW = bestW; secondPreset = bestPreset;
-        bestEl = anchor.el; bestW = weight; bestPreset = anchor.preset;
+        second = best; secondW = bestW; secondRect = bestRect;
+        best = anchor; bestW = weight; bestRect = rect;
       } else if (weight > secondW) {
-        secondEl = anchor.el; secondW = weight; secondPreset = anchor.preset;
+        second = anchor; secondW = weight; secondRect = rect;
       }
     }
 
-    if (!bestEl) {
+    if (!best) {
       target.reveal = 0;
       return;
     }
 
-    const total = bestW + secondW;
-    const mix = total > 0 ? secondW / total : 0;
+    const mix = bestW + secondW > 0 ? secondW / (bestW + secondW) : 0;
 
-    const a = bestEl.getBoundingClientRect();
-    let px = a.left + a.width / 2;
-    let py = a.top + a.height / 2;
+    let px = bestRect.left + bestRect.width / 2;
+    let py = bestRect.top + bestRect.height / 2;
+    let scale = best.pose.scale;
 
-    if (secondEl && mix > 0) {
-      const b = secondEl.getBoundingClientRect();
-      px = MathUtils.lerp(px, b.left + b.width / 2, mix);
-      py = MathUtils.lerp(py, b.top + b.height / 2, mix);
+    if (second && mix > 0) {
+      px = MathUtils.lerp(px, secondRect.left + secondRect.width / 2, mix);
+      py = MathUtils.lerp(py, secondRect.top + secondRect.height / 2, mix);
+      scale = MathUtils.lerp(scale, second.pose.scale, mix);
     }
 
     const world = toWorld(px, py);
     target.x = world.x;
     target.y = world.y;
-    target.reveal = Math.max(bestW, 0);
+    target.scale = scale;
+    target.reveal = bestW;
+    target.rotX = best.pose.rotX;
+    // Scrolling is the input: the further the anchor has travelled through
+    // the viewport, the further the product has turned.
+    target.rotY = best.pose.rotY - travel(bestRect, viewport.h) * best.pose.spin;
 
-    for (const key of SCALARS) {
-      const from = bestPreset[key];
-      const to = secondPreset ? secondPreset[key] : from;
-      target[key] = MathUtils.lerp(from, to, mix);
-    }
-    for (const key of COLORS) {
-      targetColors[key].set(bestPreset[key]);
-      if (secondPreset) targetColors[key].lerp(scratchColor.set(secondPreset[key]), mix);
-    }
+    // Products share materials, so cross-fading two at once would fight
+    // over the same opacity. Hand off instead: request the new product,
+    // hold reveal at zero so the outgoing one fades, and swap once it has.
+    pending = best.pose.product;
+    if (pending !== active) target.reveal = 0;
   }
 
   function render(now) {
     frame = requestAnimationFrame(render);
     if (!running) return;
 
-    // Frame-rate independent damping, so a 120 Hz display does not chase
-    // four times faster than a 30 Hz one.
+    // Frame-rate independent damping, so a 120Hz display does not chase
+    // four times faster than a 30Hz one.
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     const ease = 1 - Math.pow(0.001, dt);
-
     clock += dt;
 
     sample();
 
     current.x = MathUtils.lerp(current.x, target.x, ease);
     current.y = MathUtils.lerp(current.y, target.y, ease);
+    current.scale = MathUtils.lerp(current.scale, target.scale, ease);
+    current.rotX = MathUtils.lerp(current.rotX, target.rotX, ease);
+    current.rotY = MathUtils.lerp(current.rotY, target.rotY, ease);
     current.reveal = MathUtils.lerp(current.reveal, target.reveal, ease);
-    for (const key of SCALARS) {
-      current[key] = MathUtils.lerp(current[key], target[key], ease);
-    }
-    for (const key of COLORS) {
-      currentColors[key].lerp(targetColors[key], ease);
-    }
 
-    // Pointer parallax, desktop only — a few world units of drift, no more.
+    if (pending !== active && current.reveal < 0.04) active = pending;
+
+    // Pointer parallax, desktop only.
     pointer.x = MathUtils.lerp(pointer.x, pointer.tx, ease * 0.6);
     pointer.y = MathUtils.lerp(pointer.y, pointer.ty, ease * 0.6);
 
-    const scale = current.radius * viewport.sizeScale;
-    orb.position.set(current.x + pointer.x, current.y + pointer.y, 0);
-    orb.scale.setScalar(scale);
-    orb.rotation.y += dt * current.spin;
-    orb.rotation.x = Math.sin(clock * 0.12) * 0.16;
+    const scale = current.scale * viewport.sizeScale;
+    const settle = (1 - current.reveal) * 0.35;   // rises into place as it appears
 
-    drops.position.copy(orb.position);
-    drops.scale.setScalar(scale);
-    drops.rotation.y -= dt * current.spin * 0.45;
+    for (const [name, group] of Object.entries(products)) {
+      const on = name === active;
+      group.visible = on && current.reveal > 0.01;
+      if (!on) continue;
 
-    orbUniforms.uTime.value = clock;
-    orbUniforms.uNoiseAmp.value = current.amp;
-    orbUniforms.uNoiseFreq.value = current.freq;
-    orbUniforms.uSpeed.value = current.speed;
-    orbUniforms.uOpacity.value = current.orbOpacity * current.reveal;
-    orbUniforms.uColorA.value.copy(currentColors.colorA);
-    orbUniforms.uColorB.value.copy(currentColors.colorB);
-    orbUniforms.uColorRim.value.copy(currentColors.rim);
+      group.position.set(
+        current.x + pointer.x,
+        current.y + pointer.y - settle + Math.sin(clock * 0.6) * 0.02,
+        0
+      );
+      group.scale.setScalar(scale);
+      group.rotation.set(current.rotX, current.rotY, 0);
 
-    dropUniforms.uTime.value = clock;
-    dropUniforms.uSpread.value = current.spread;
-    dropUniforms.uOpacity.value = current.dropOpacity * current.reveal;
-    dropUniforms.uColor.value.copy(currentColors.dropColor);
+      for (const material of fadeTargets.get(name)) {
+        material.opacity = material.userData.baseOpacity * current.reveal;
+      }
+    }
 
     renderer.render(scene, camera);
   }
@@ -371,8 +312,8 @@ export function createWaterScene({ canvas, fallback }) {
   };
   const onPointerMove = (event) => {
     if (compact) return;
-    pointer.tx = (event.clientX / viewport.w - 0.5) * 0.5;
-    pointer.ty = -(event.clientY / viewport.h - 0.5) * 0.5;
+    pointer.tx = (event.clientX / viewport.w - 0.5) * 0.35;
+    pointer.ty = -(event.clientY / viewport.h - 0.5) * 0.35;
   };
   const onContextLost = (event) => {
     event.preventDefault();
@@ -397,10 +338,14 @@ export function createWaterScene({ canvas, fallback }) {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('webglcontextlost', onContextLost);
-      orb.geometry.dispose();
-      orb.material.dispose();
-      dropGeometry.dispose();
-      drops.material.dispose();
+
+      stage.traverse((node) => {
+        if (!node.isMesh) return;
+        node.geometry.dispose();
+        node.material.map?.dispose();
+        node.material.dispose();
+      });
+      environment.texture.dispose();
       renderer.dispose();
     },
   };

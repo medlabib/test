@@ -1,6 +1,6 @@
 /** Page behaviour: nav chrome, mobile menu, scroll reveals, counters, scene. */
 
-import { createWaterScene } from './scene.js';
+import { createProductScene } from './scene.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -97,9 +97,9 @@ function initReveals() {
 /* ── Counters ─────────────────────────────────────────────── */
 
 function formatCount(value, suffix) {
-  return value >= 1000
-    ? value.toLocaleString('en-US') + suffix
-    : String(value) + suffix;
+  // fr-FR groups thousands with a narrow no-break space, matching the
+  // typography of the static markup.
+  return value.toLocaleString('fr-FR') + suffix;
 }
 
 function initCounters() {
@@ -148,7 +148,7 @@ function init() {
 
   const canvas = document.getElementById('scene');
   const fallback = document.querySelector('.webgl__fallback');
-  if (canvas) createWaterScene({ canvas, fallback });
+  if (canvas) createProductScene({ canvas, fallback });
 }
 
 if (document.readyState === 'loading') {
